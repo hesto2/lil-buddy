@@ -67,7 +67,9 @@ class Pend
 /// Entry points called by the DroneCamLoader mod (which hot-reloads this assembly when the file changes).
 public static class Core
 {
-    public const string Version = "0.6.0";
+    public const string Version = "0.1.0";
+    /// Our folder under UserData (config, phone page override, map, logs).
+    public const string Folder = "LilBuddy";
     static DroneCamMod mod;
     public static void Start() { mod = new DroneCamMod(); mod.OnInitializeMelon(); }
     public static void LateUpdate() => mod?.OnLateUpdate();
@@ -138,7 +140,7 @@ public class DroneCamMod
     public void OnInitializeMelon()
     {
         I = this;
-        dir = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam");
+        dir = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder);
         Directory.CreateDirectory(dir);
         cfgPath = Path.Combine(dir, "config.json");
         logPath = Path.Combine(dir, "stats.log");
@@ -1577,7 +1579,7 @@ public class DroneCamMod
     {
         try
         {
-            var f = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", "page.html");
+            var f = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder, "page.html");
             var t = File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue;
             if (t != pageVerAt || pageVer == "")
             {

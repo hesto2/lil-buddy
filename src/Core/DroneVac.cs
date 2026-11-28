@@ -114,7 +114,7 @@ public class DroneVac
     }
 
     // the kid's container survives hot reloads and game restarts
-    string SlotPath => Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", slotFile);
+    string SlotPath => Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder, slotFile);
     int savedVersion = -1;
     void SaveSlot()
     {

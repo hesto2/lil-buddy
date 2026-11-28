@@ -20,7 +20,7 @@ public static class DTrace
             h = null; return "dtrace off";
         }
         if (h != null) return "dtrace already on";
-        path = System.IO.Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", "dtrace.log");
+        path = System.IO.Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder, "dtrace.log");
         h = new HarmonyLib.Harmony("lilbuddy.dtrace");
         var pre = new HarmonyLib.HarmonyMethod(typeof(DTrace).GetMethod(nameof(Prefix), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic));
         int n = 0; var names = new List<string>();

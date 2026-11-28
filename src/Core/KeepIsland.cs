@@ -23,7 +23,7 @@ public static class KeepIsland
     static readonly HashSet<string> skippedLoads = new();         // stand-ins we never loaded (skip their unload too)
     static readonly Dictionary<string, string> names = new();     // asset GUID -> scene name
     static bool keepGroup;
-    static string CachePath => Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", "scenenames.txt");
+    static string CachePath => Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder, "scenenames.txt");
 
     static bool IslandScene(string n) =>
         (n.StartsWith("zone") || n.StartsWith("environment")) && n != "zoneCore" && !n.Contains("Weather");

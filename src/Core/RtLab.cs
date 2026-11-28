@@ -187,7 +187,7 @@ public static class RtLab
             }
             case "gameshot":   // the game's own frame (with screen overlays), even when the window isn't in front
             {
-                var path = System.IO.Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", "gameshot.png");
+                var path = System.IO.Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder, "gameshot.png");
                 try { System.IO.File.Delete(path); } catch { }
                 ScreenCapture.CaptureScreenshot(path); Say("gameshot -> " + path); return "gameshot";
             }
@@ -201,7 +201,7 @@ public static class RtLab
                     var m = kv.Value; if (m == null || m.TryCast<Il2CppMonomiPark.SlimeRancher.DataModel.ActorModel>() == null && m.TryCast<Il2CppMonomiPark.SlimeRancher.DataModel.GadgetModel>() == null) continue;
                     sb.Append(m.actorId.Value).Append(' ').Append(m.ident ? m.ident.name : "?").Append('\n'); n++;
                 }
-                var path = System.IO.Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", "ids.txt");
+                var path = System.IO.Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, Core.Folder, "ids.txt");
                 System.IO.File.WriteAllText(path, sb.ToString());
                 Say($"dumped {n} ids to {path}"); return "dumped " + n;
             }

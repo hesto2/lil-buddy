@@ -1,12 +1,12 @@
 using System.Reflection;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(DroneCamLoader.Loader), "lil-buddy", "1.0.0", "hesto")]
+[assembly: MelonInfo(typeof(DroneCamLoader.Loader), "lil-buddy", "0.1.0", "hesto2")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
 
 namespace DroneCamLoader;
 
-/// Loads UserData/DroneCam/DroneCam.Core.dll from bytes and swaps in a new copy whenever the file changes,
+/// Loads UserData/LilBuddy/LilBuddy.Core.dll from bytes and swaps in a new copy whenever the file changes,
 /// so the drone can be rebuilt and redeployed without restarting the game.
 public class Loader : MelonMod
 {
@@ -20,7 +20,18 @@ public class Loader : MelonMod
 
     public override void OnInitializeMelon()
     {
-        path = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DroneCam", "DroneCam.Core.dll");
+        var userData = MelonLoader.Utils.MelonEnvironment.UserDataDirectory;
+        var dir = Path.Combine(userData, "LilBuddy");
+        // installs from before the rename used UserData/DroneCam/DroneCam.Core.dll: move them over once
+        try
+        {
+            var old = Path.Combine(userData, "DroneCam");
+            if (!Directory.Exists(dir) && Directory.Exists(old)) { Directory.Move(old, dir); LoggerInstance.Msg("moved UserData/DroneCam to UserData/LilBuddy"); }
+            var oldCore = Path.Combine(dir, "DroneCam.Core.dll");
+            if (File.Exists(oldCore) && !File.Exists(Path.Combine(dir, "LilBuddy.Core.dll"))) File.Move(oldCore, Path.Combine(dir, "LilBuddy.Core.dll"));
+        }
+        catch (Exception e) { LoggerInstance.Warning("moving the old folder failed: " + e.Message); }
+        path = Path.Combine(dir, "LilBuddy.Core.dll");
         Load();
     }
 

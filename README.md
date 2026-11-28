@@ -5,7 +5,7 @@ vac drone around your world (or become any slime you've discovered) right from t
 install, no second copy of the game: the PC renders the drone's camera and streams it to the phone over your Wi-Fi.
 
 <p align="center">
-  <img src="docs/images/phone-drone.jpg" alt="The phone view: flying the drone in the Conservatory" width="720">
+  <img src="docs/images/phone-drone.jpg" alt="On the phone: flying the drone at the ranch, with both players' names showing" width="760">
 </p>
 
 ## What they can do
@@ -25,9 +25,9 @@ Up to **two phones** at once. Each kid picks a name and colour and is remembered
 |---|---|---|
 | ![Map](docs/images/phone-map.jpg) | ![Start screen](docs/images/phone-picker.jpg) | ![Slime mode](docs/images/phone-slime.jpg) |
 
-Their drone on your compass bar:
+What you see on the PC: their drone with their name over it, and everyone on your compass bar.
 
-![Drone on the compass](docs/images/game-compass.jpg)
+![A kid's drone in the game](docs/images/game-drone.jpg)
 
 ## Requirements
 
@@ -39,13 +39,13 @@ Their drone on your compass bar:
 ## Install
 
 1. Install MelonLoader into Slime Rancher 2 and start the game once, so it can set itself up. Then quit.
-2. Download `lil-buddy-<version>.zip` from [Releases](../../releases) and extract it **into the game folder**
+2. Download `lil-buddy-0.1.0.zip` (or the newest version) from [Releases](../../releases) and extract it **into the game folder**
    (the folder with `SlimeRancher2.exe`). You should end up with:
    ```
    Slime Rancher 2/
-     Mods/LilBuddy.Loader.dll
-     UserData/DroneCam/DroneCam.Core.dll
-     UserData/DroneCam/map.jpg, map.json, fog.json, fog/…
+     Mods/LilBuddy.dll
+     UserData/LilBuddy/LilBuddy.Core.dll
+     UserData/LilBuddy/map.jpg, map.json, fog.json, fog/…
    ```
 3. Start the game. If Windows asks whether Slime Rancher 2 may use the network, allow it on **private networks**.
 4. Find your PC's local IP address (open a command prompt and run `ipconfig`; look for `IPv4 Address`, e.g.
@@ -69,7 +69,7 @@ Their drone on your compass bar:
 
 ## Co-op with Ranching Together
 
-Install lil-buddy on **both** PCs. On the second PC, edit `UserData/DroneCam/config.json`:
+Install lil-buddy on **both** PCs. On the second PC, edit `UserData/LilBuddy/config.json`:
 
 ```json
 { "role": "remote", "hostAddr": "HOST-PC-NAME-OR-IP" }
@@ -79,7 +79,7 @@ The phones always connect to the **host** PC. The second player sees the drones,
 
 ## Settings
 
-`UserData/DroneCam/config.json` is created with the defaults on first run and re-read while the game runs. The ones
+`UserData/LilBuddy/config.json` is created with the defaults on first run and re-read while the game runs. The ones
 you might want to change:
 
 | Setting | Default | What it does |
@@ -103,6 +103,8 @@ you might want to change:
 - **The picture stutters.** Move closer to the router, or lower `fps`, `width`/`height` or `quality`. With two phones,
   each stream costs some game FPS.
 - **Something else.** Look in `MelonLoader/Latest.log` for lines starting with `[lil-buddy]`.
+- **Upgrading from an early build** that used `Mods/DroneCamLoader.dll` and `UserData/DroneCam`: delete
+  `Mods/DroneCamLoader.dll`. Your settings folder is moved to `UserData/LilBuddy` automatically on the next start.
 
 ## Building from source
 
@@ -115,7 +117,7 @@ package.cmd "C:\Program Files (x86)\Steam\steamapps\common\Slime Rancher 2"
 ```
 
 `build.cmd` builds the loader (`src/Loader`) and the mod itself (`src/Core`). `package.cmd` builds and puts the release
-zip in `dist/`. The loader reloads `DroneCam.Core.dll` whenever the file changes, so you can rebuild and copy it in
+zip in `dist/`. The loader reloads `LilBuddy.Core.dll` whenever the file changes, so you can rebuild and copy it in
 while the game is running.
 
 ## Credits

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- Hot-reload dev builds get a unique name each time (the loader swaps the file in while the game runs). -->
-    <AssemblyName Condition="'$(HotReload)'=='true'">DroneCam.Core.$([System.DateTime]::Now.ToString("MMddHHmmss"))</AssemblyName>
-    <AssemblyName Condition="'$(HotReload)'!='true'">DroneCam.Core</AssemblyName>
+    <AssemblyName Condition="'$(HotReload)'=='true'">LilBuddy.Core.$([System.DateTime]::Now.ToString("MMddHHmmss"))</AssemblyName>
+    <AssemblyName Condition="'$(HotReload)'!='true'">LilBuddy.Core</AssemblyName>
     <!-- Where Slime Rancher 2 is installed (with MelonLoader run at least once). Override: dotnet build -p:GameDir="D:\Games\Slime Rancher 2" -->
     <GameDir Condition="'$(GameDir)'==''">C:\Program Files (x86)\Steam\steamapps\common\Slime Rancher 2</GameDir>
     <TargetFramework>net6.0</TargetFramework>
