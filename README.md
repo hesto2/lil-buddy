@@ -1,8 +1,6 @@
 # lil-buddy
 
-**Let your kids join your Slime Rancher 2 game from a phone or tablet.** While you play on the PC, they fly a little
-vac drone around your world (or become any slime you've discovered) right from the browser on their device. No app to
-install, no second copy of the game: the PC renders the drone's camera and streams it to the phone over your Wi-Fi.
+**Let another player join your Slime Rancher 2 game from a phone or tablet.** While you play on the PC, they can enjoy flying a drone (equipped with a vac pack and tanks 🎉) around your world or become any slime you've discovered right from the browser on their device. The PC renders the drone's camera and streams it to the phone over your Wi-Fi so you only need a single copy of the game.
 
 <p align="center">
   <img src="docs/images/phone-drone.jpg" alt="On the phone: flying the drone at the ranch, with both players' names showing" width="760">
@@ -10,16 +8,10 @@ install, no second copy of the game: the PC renders the drone's camera and strea
 
 ## What they can do
 
-- **Fly a drone with a working vac.** Suck up food, plorts and slimes, shoot them back out, and see what's in the tanks.
+- **Fly a drone with a working vac.** Feed slimes, go find food, retrieve/sell plorts.
 - **Be a slime.** Pick any slime you've found in your game, then hop around, eat food, grow and make plorts.
-- **Use the map.** It's the game's own map with everyone on it; tap a player to fly to them.
-- **Ping spots.** Middle-click in the game and an arrow shows up on their screen (and on your compass); they have a
-  ping button too.
-- **Travel with you.** Drones use teleporters like a player, and slimes that fall into the sea come back at the ranch.
-- **Show up in your game.** You see their drone with their name over it and on your compass bar, and they see your
-  character.
 
-Up to **two phones** at once. Each kid picks a name and colour and is remembered on their device.
+Up to **two phones** at once. Each player picks a name and colour and is remembered on their device.
 
 | Map | Pick a body | Slime mode |
 |---|---|---|
@@ -34,7 +26,7 @@ What you see on the PC: their drone with their name over it, and everyone on you
 - **Slime Rancher 2** on Windows (Steam).
 - **[MelonLoader](https://melonwiki.xyz/) 0.7.x**, installed into the game and started once (tested with 0.7.3).
 - A phone or tablet with a modern browser (Safari, Chrome) on the **same network** as the PC.
-- Optional: **[Ranching Together](https://www.nexusmods.com/slimerancher2)** for co-op. lil-buddy works without it.
+- Optional: **[Ranching Together](https://www.nexusmods.com/slimerancher2)** for co-op. lil-buddy works with or without it!
 
 ## Install
 
@@ -54,18 +46,6 @@ What you see on the PC: their drone with their name over it, and everyone on you
 6. Pick a name, a colour and drone or slime, then press play.
 
 > **Tip:** on iPhone/iPad, use **Share → Add to Home Screen** for full screen. The page always shows in landscape.
-
-## Phone controls
-
-| Control | What it does |
-|---|---|
-| Touch and drag on the left side | Joystick: up/down moves forward/back, left/right turns |
-| ▲ / ▼ (right) | Fly up / down. As a slime, ▲ jumps (flying slimes fly) |
-| Vac button | Hold to suck things up. You can also tap something on screen to pull it in |
-| Shoot button | Shoot out what's in the selected tank (tap a tank at the top to pick it) |
-| Action button (slimes) | The slime's special move |
-| Map button | Open the map; tap a player to fly to them, or the slime button to change body |
-| Ping button | Mark the spot in the middle of the screen for everyone |
 
 ## Co-op with Ranching Together
 
