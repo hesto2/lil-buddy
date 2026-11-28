@@ -245,7 +245,7 @@ public class Drone
         // leash: gently pull back toward the player
         var toP = player - pos;
         float d = toP.magnitude;
-        if (d > cfg.leash) vel += toP / d * ((d - cfg.leash) * 3f * dt);
+        if (cfg.leash > 0 && d > cfg.leash) vel += toP / d * ((d - cfg.leash) * 3f * dt);   // 0 = no leash
 
         var step = vel * dt;
         float len = step.magnitude;
@@ -272,8 +272,8 @@ public class Drone
             pos.y += (0.3f + GroundClear - g.distance) * Mathf.Min(1f, dt * 12f);
             if (vel.y < 0) vel.y = 0;
         }
-        if (pos.y > player.y + cfg.maxHeight) { pos.y = player.y + cfg.maxHeight; if (vel.y > 0) vel.y = 0; }
-        if (d > cfg.leash * 3) { pos = player + Vector3.up * 2; vel = Vector3.zero; } // lost: teleport home
+        if (cfg.maxHeight > 0 && pos.y > player.y + cfg.maxHeight) { pos.y = player.y + cfg.maxHeight; if (vel.y > 0) vel.y = 0; }   // 0 = no limit
+        if (cfg.leash > 0 && d > cfg.leash * 3) { pos = player + Vector3.up * 2; vel = Vector3.zero; } // lost: teleport home
 
         // visuals
         turnVis = Mathf.Lerp(turnVis, ix, k);

@@ -3,7 +3,7 @@
 **Let another player join your Slime Rancher 2 game from a phone or tablet.** While you play on the PC, they can enjoy flying a drone (equipped with a vac pack and tanks 🎉) around your world or become any slime you've discovered right from the browser on their device. The PC renders the drone's camera and streams it to the phone over your Wi-Fi so you only need a single copy of the game.
 
 <p align="center">
-  <img src="docs/images/phone-drone.jpg" alt="On the phone: flying the drone at the ranch, with both players' names showing" width="760">
+  <img src="docs/images/phone-drone.jpg" alt="On the phone: flying the drone at the ranch with carrots, pink plorts and pogo fruit in the tanks" width="760">
 </p>
 
 ## What they can do
@@ -20,6 +20,16 @@ Up to **two phones** at once. Each player picks a name and colour and is remembe
 What you see on the PC: their drone with their name over it, and everyone on your compass bar.
 
 ![A kid's drone in the game](docs/images/game-drone.jpg)
+
+## Good to know: islands
+
+Slime Rancher 2 only keeps the island **you** are on loaded, so the drones and slimes live there too:
+
+- They can go anywhere on your island (the world loads around them as they fly), but not to another island on
+  their own. A teleporter that leads to an island you're not on won't take them there.
+- When you travel to another island, they come with you. Their screen shows *Traveling…* while the game loads, and
+  they reappear at that island's teleporter (or at the ranch, when you're home).
+- If a slime falls into the sea, it comes back the same way: at the ranch or your island's teleporter.
 
 ## Requirements
 
@@ -70,8 +80,8 @@ you might want to change:
 | `quality` | `55` | JPEG quality of the stream |
 | `abr` | `true` | Lower quality/resolution automatically when the Wi-Fi struggles |
 | `speed`, `climb`, `turnRate` | `7`, `3.5`, `90` | Drone handling |
-| `leash` | `35` | How far a drone may fly from your character (metres) |
-| `maxHeight` | `25` | How high above the ground a drone may fly (metres) |
+| `leash` | `0` (off) | Pull a drone back if it gets this many metres from your character |
+| `maxHeight` | `0` (off) | Don't let a drone fly more than this many metres above your character |
 | `role`, `hostAddr` | `host`, empty | Co-op, see above |
 | `forceGamepad`, `padGuard` | `false` | Handheld PCs (Steam Deck, ROG Ally): keep the game on the built-in controller |
 

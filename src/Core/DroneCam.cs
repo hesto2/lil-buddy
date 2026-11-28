@@ -34,8 +34,8 @@ public class Cfg
     public float speed { get; set; } = 7f;
     public float climb { get; set; } = 3.5f;
     public float accel { get; set; } = 4f;
-    public float leash { get; set; } = 35f;
-    public float maxHeight { get; set; } = 25f;
+    public float leash { get; set; } = 0f;          // metres from the player before the drone is pulled back (0 = free)
+    public float maxHeight { get; set; } = 0f;      // metres above the player (0 = no limit)
     public bool selfAvatar { get; set; } = true;
     public bool abr { get; set; } = true;            // adapt quality/resolution to the Wi-Fi
     public bool loadAround { get; set; } = true;     // keep the world loaded around each drone, not just the player
