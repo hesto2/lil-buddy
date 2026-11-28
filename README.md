@@ -41,7 +41,8 @@ Slime Rancher 2 only keeps the island **you** are on loaded, so the drones and s
 ## Install
 
 1. Install MelonLoader into Slime Rancher 2 and start the game once, so it can set itself up. Then quit.
-2. Download `lil-buddy-0.1.0.zip` (or the newest version) from [Releases](../../releases) and extract it **into the game folder**
+2. Download `lil-buddy-0.1.0.zip` (or the newest version) from [Releases](../../releases) or
+   [Nexus Mods](https://www.nexusmods.com/slimerancher2/mods/217) and extract it **into the game folder**
    (the folder with `SlimeRancher2.exe`). You should end up with:
    ```
    Slime Rancher 2/
@@ -117,10 +118,9 @@ while the game is running.
 2. Create a GitHub release (tag `vX.Y.Z`), attach `dist/lil-buddy-X.Y.Z.zip`, write the notes and publish.
 3. The **Publish to Nexus Mods** workflow uploads that zip to Nexus as a new version, with the release notes as the
    changelog. It stays off until it's set up once:
-   - make the Nexus mod page and upload the first zip by hand;
-   - add the repo secret `NEXUSMODS_API_KEY` (from [Nexus API keys](https://www.nexusmods.com/settings/api-keys));
-   - add the repo variables `NEXUSMODS_FILE_ID` and `NEXUSMODS_MOD_ID` (on the mod page's Files tab, tick
-     **Advanced** to see them).
+   - the [Nexus page](https://www.nexusmods.com/slimerancher2/mods/217) and its first file already exist;
+   - repo secret `NEXUSMODS_API_KEY` (from [Nexus API keys](https://www.nexusmods.com/settings/api-keys)) and repo
+     variables `NEXUSMODS_FILE_ID` / `NEXUSMODS_MOD_ID` are set (the v3 API IDs of that file and mod).
 
 ## Credits
 
