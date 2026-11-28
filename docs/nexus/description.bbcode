@@ -1,0 +1,58 @@
+[center][size=6][b]lil-buddy[/b][/size]
+[size=4]Let another player join your Slime Rancher 2 game from a phone or tablet[/size]
+
+[img]https://raw.githubusercontent.com/hesto2/lil-buddy/main/docs/images/phone-drone.jpg[/img][/center]
+
+While you play on the PC, they can fly a drone (equipped with a vac pack and tanks!) around your world, or become any slime you've discovered, right from the browser on their device. The PC renders the drone's camera and streams it to the phone over your Wi-Fi, so you only need a single copy of the game. Nothing to install on the phone.
+
+[size=5][b]What they can do[/b][/size]
+[list]
+[*][b]Fly a drone with a working vac.[/b] Feed slimes, go find food, retrieve and sell plorts.
+[*][b]Be a slime.[/b] Pick any slime you've found in your game, then hop around, eat food, grow and make plorts.
+[/list]
+Up to [b]two phones[/b] at once. Each player picks a name and colour and is remembered on their device.
+
+[center][img]https://raw.githubusercontent.com/hesto2/lil-buddy/main/docs/images/phone-map.jpg[/img]
+[img]https://raw.githubusercontent.com/hesto2/lil-buddy/main/docs/images/phone-picker.jpg[/img]
+[img]https://raw.githubusercontent.com/hesto2/lil-buddy/main/docs/images/phone-slime.jpg[/img][/center]
+
+What you see on the PC: their drone with their name over it, and everyone on your compass bar.
+[center][img]https://raw.githubusercontent.com/hesto2/lil-buddy/main/docs/images/game-drone.jpg[/img][/center]
+
+[size=5][b]Good to know: islands[/b][/size]
+Slime Rancher 2 only keeps the island [b]you[/b] are on loaded, so the drones and slimes live there too:
+[list]
+[*]They can go anywhere on your island, but not to another island on their own. A teleporter that leads to an island you're not on won't take them there.
+[*]When you travel to another island, they come with you: their screen shows [i]Traveling…[/i] while the game loads, and they reappear at that island's teleporter (or at the ranch, when you're home).
+[*]If a slime falls into the sea, it comes back the same way.
+[/list]
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]Slime Rancher 2 on Windows (Steam)
+[*][url=https://melonwiki.xyz/]MelonLoader[/url] 0.7.x, installed into the game and started once (tested with 0.7.3)
+[*]A phone or tablet with a modern browser on the [b]same network[/b] as the PC
+[*]Optional: Ranching Together for co-op. lil-buddy works with or without it!
+[/list]
+
+[size=5][b]Install[/b][/size]
+[list=1]
+[*]Install MelonLoader into Slime Rancher 2 and start the game once, then quit.
+[*]Download the file and extract it [b]into the game folder[/b] (the one with SlimeRancher2.exe). You should get [b]Mods/LilBuddy.dll[/b] and a [b]UserData/LilBuddy[/b] folder.
+[*]Start the game. If Windows asks whether Slime Rancher 2 may use the network, allow it on [b]private networks[/b].
+[*]Find your PC's local IP address (run [b]ipconfig[/b] in a command prompt and look for IPv4 Address, e.g. 192.168.1.20).
+[*]On the phone, open the browser and go to [b]http://<that address>:8787[/b], for example http://192.168.1.20:8787
+[*]Pick a name, a colour and drone or slime, then press play.
+[/list]
+Tip: on iPhone/iPad, use Share → Add to Home Screen for full screen. The page always shows in landscape.
+
+[size=5][b]Co-op with Ranching Together[/b][/size]
+Install lil-buddy on [b]both[/b] PCs. On the second PC, edit [b]UserData/LilBuddy/config.json[/b] and set [b]"role": "remote"[/b] and [b]"hostAddr"[/b] to the host PC's name or IP. The phones always connect to the host PC; the second player sees the drones, their names and pings too.
+
+[size=5][b]Settings & troubleshooting[/b][/size]
+All settings (stream quality, frame rate, drone speed, handheld-PC controller options…) and troubleshooting tips are in the [url=https://github.com/hesto2/lil-buddy#readme]README on GitHub[/url].
+
+[size=5][b]Source[/b][/size]
+Open source (MIT): [url=https://github.com/hesto2/lil-buddy]github.com/hesto2/lil-buddy[/url]. Bug reports and ideas welcome there.
+
+Not affiliated with or endorsed by Monomi Park.
