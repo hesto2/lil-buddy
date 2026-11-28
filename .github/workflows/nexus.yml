@@ -1,0 +1,60 @@
+# Publishes each GitHub release to Nexus Mods as a new version of the lil-buddy file.
+#
+# The zip isn't built here (the build needs the game's MelonLoader assemblies, which can't be on GitHub): make it
+# locally with package.cmd, attach it to the GitHub release, publish the release, and this uploads that zip.
+#
+# One-time setup (see README "Publishing"):
+#   secret   NEXUSMODS_API_KEY  - your Nexus Mods API key (nexusmods.com/settings/api-keys)
+#   variable NEXUSMODS_FILE_ID  - the file on the mod page that new versions are added to
+#   variable NEXUSMODS_MOD_ID   - the mod page's ID (for the changelog)
+name: Publish to Nexus Mods
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (e.g. v0.1.0)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  nexus:
+    # does nothing until the Nexus file is configured
+    if: vars.NEXUSMODS_FILE_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the release zip and notes
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'lil-buddy-*.zip'
+          FILE=$(ls lil-buddy-*.zip | head -1)
+          [ -n "$FILE" ] || { echo "No lil-buddy-*.zip attached to release $TAG"; exit 1; }
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<LILBUDDY_NOTES_END"
+            gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body -q .body
+            echo "LILBUDDY_NOTES_END"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Nexus Mods
+        # Nexus-Mods/upload-action v1.0.0-beta.11, pinned to its commit
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_FILE_ID }}
+          mod_id: ${{ vars.NEXUSMODS_MOD_ID }}
+          filename: ${{ steps.rel.outputs.file }}
+          version: ${{ steps.rel.outputs.version }}
+          display_name: lil-buddy ${{ steps.rel.outputs.version }}
+          description: Extract into the Slime Rancher 2 folder (needs MelonLoader). Setup guide on the description tab.
+          changelog: ${{ steps.rel.outputs.notes }}
+          archive_existing_version: 'true'
+          update_mod_version: 'true'
