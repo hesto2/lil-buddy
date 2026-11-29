@@ -33,10 +33,10 @@ Slime Rancher 2 only keeps the island **you** are on loaded, so the drones and s
 
 ## Requirements
 
-- **Slime Rancher 2** on Windows (Steam).
+- **Slime Rancher 2** on Windows (Steam). Tested with game version 1.3.0.
 - **[MelonLoader](https://melonwiki.xyz/) 0.7.x**, installed into the game and started once (tested with 0.7.3).
 - A phone or tablet with a modern browser (Safari, Chrome) on the **same network** as the PC.
-- Optional: **[Ranching Together](https://www.nexusmods.com/slimerancher2)** for co-op. lil-buddy works with or without it!
+- Optional: **[Ranching Together](https://www.nexusmods.com/slimerancher2/mods/118)** for co-op. lil-buddy works with or without it!
 
 ## Install
 
@@ -126,7 +126,7 @@ while the game is running.
 
 - Built on [MelonLoader](https://github.com/LavaGang/MelonLoader), [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop)
   and [Harmony](https://github.com/pardeike/Harmony).
-- Works alongside [Ranching Together](https://www.nexusmods.com/slimerancher2), which isn't included here.
+- Works alongside [Ranching Together](https://www.nexusmods.com/slimerancher2/mods/118), which isn't included here.
 - The map image and fog overlays in `assets/map` come from Slime Rancher 2's own map.
 - Not affiliated with or endorsed by Monomi Park. Slime Rancher is a trademark of Monomi Park.
 

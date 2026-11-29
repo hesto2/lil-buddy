@@ -17,8 +17,8 @@ the website; after that, publishing a GitHub release uploads new versions automa
 | Description | paste `description.bbcode` |
 | Primary image | `docs/images/phone-drone.jpg` |
 | More images | `phone-map.jpg`, `phone-picker.jpg`, `phone-slime.jpg`, `game-drone.jpg` |
-| Requirements | Off-site: MelonLoader — https://melonwiki.xyz/ (0.7.x) |
-| Tags | Multiplayer, Co-op (or whatever's closest on the tag list) |
+| Requirements | Off-site: MelonLoader 0.7.3 — https://melonwiki.xyz/. Nexus: Ranching Together (optional, for co-op) |
+| Tags | Gameplay, English, Quality of Life, Utilities for Players, AI-Generated Content, AI Media |
 | Source code | https://github.com/hesto2/lil-buddy |
 
 ## Files tab: first file
