@@ -36,6 +36,7 @@ Slime Rancher 2 only keeps the island **you** are on loaded, so the drones and s
 - **Slime Rancher 2** on Windows (Steam). Tested with game version 1.3.0.
 - **[MelonLoader](https://melonwiki.xyz/) 0.7.x**, installed into the game and started once (tested with 0.7.3).
 - A phone or tablet with a modern browser (Safari, Chrome) on the **same network** as the PC.
+- No other mods needed: Starlight isn't required.
 - Optional: **[Ranching Together](https://www.nexusmods.com/slimerancher2/mods/118)** for co-op. lil-buddy works with or without it!
 
 ## Install
