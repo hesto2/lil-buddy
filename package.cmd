@@ -3,7 +3,7 @@ rem Builds lil-buddy and makes dist\lil-buddy-<version>.zip, laid out to extract
 setlocal
 cd /d %~dp0
 call build.cmd %1 || exit /b 1
-set VER=0.1.0
+set VER=0.1.1
 set STAGE=dist\stage
 if exist dist rmdir /s /q dist
 mkdir "%STAGE%\Mods" "%STAGE%\UserData\LilBuddy\fog"

@@ -152,9 +152,17 @@ public class SlimeBody
     {
         Drop();
         all.Remove(this);
+        destroyed = true;
+        // switched away mid largo-transform: the largo doesn't exist yet -- remove it when it appears (SpawnPostfix), or it
+        // would be left behind untracked (and turn into a tarr on the next plort)
+        if (transforming == this) orphanTransform = true;
+        // Ranching Together only tells the other players about a destroy when this game owns the actor at that moment; the
+        // nearest player's game may have it right now. Claim it first so the slime goes away for everyone.
+        try { if (go) Ownership.Keep(go); } catch { }
         try { if (go) Destroyer.DestroyActor(go, "lil-buddy.slime", false); } catch { }
         go = null;
     }
+    public bool destroyed; static bool orphanTransform;
 
     // ---------- every frame ----------
     /// Drives the slime from the phone. Returns false once the slime is gone (vacuumed and stored, eaten, destroyed).
@@ -483,6 +491,14 @@ public class SlimeBody
             var nd = id ? GameContext.Instance.SlimeDefinitions.GetSlimeByIdentifiableId(id) : null;
             if (nd == null || !nd.IsLargo) return;
             transforming = null;
+            if (b.destroyed || orphanTransform)   // the kid switched to something else while this largo was forming
+            {
+                orphanTransform = false;
+                try { Ownership.Keep(__result); } catch { }
+                try { Destroyer.DestroyActor(__result, "lil-buddy.slime", false); } catch { }
+                MelonLogger.Msg("slime: removed a largo that formed after the kid switched away");
+                return;
+            }
             b.Adopt(__result, nd);
         }
         catch (Exception e) { MelonLogger.Warning("slime adopt: " + e.Message); transforming = null; }

@@ -67,7 +67,7 @@ class Pend
 /// Entry points called by the DroneCamLoader mod (which hot-reloads this assembly when the file changes).
 public static class Core
 {
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
     /// Our folder under UserData (config, phone page override, map, logs).
     public const string Folder = "LilBuddy";
     static DroneCamMod mod;

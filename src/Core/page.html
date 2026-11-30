@@ -20,7 +20,8 @@ html.rot body{position:fixed;left:0;top:0;width:var(--rh);height:var(--rw);trans
 #stickHint{position:fixed;left:14vmin;bottom:10vmin;width:26vmin;height:26vmin;border-radius:50%;border:.8vmin dashed rgba(255,255,255,.5);pointer-events:none}
 #stickHint div{position:absolute;left:50%;top:50%;width:11vmin;height:11vmin;margin:-5.5vmin;border-radius:50%;background:rgba(255,194,26,.75);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.25);opacity:.45}}
-.btn{position:fixed;right:calc(6vmin + env(safe-area-inset-right));width:24vmin;height:24vmin;border-radius:50%;background:rgba(255,194,26,.9);box-shadow:0 1vmin 0 #c98a00;display:flex;align-items:center;justify-content:center}
+.btn{position:fixed;right:calc(6vmin + env(safe-area-inset-right));width:24vmin;height:24vmin;border-radius:50%;background:rgba(255,194,26,.9);box-shadow:0 1vmin 0 #c98a00;display:flex;align-items:center;justify-content:center;opacity:.78}
+.btn.on{opacity:.95}
 .btn.on{transform:translateY(.8vmin);box-shadow:0 .2vmin 0 #c98a00;background:#ffd75e}
 .btn svg{width:55%;height:55%}
 #up{top:12vmin}#down{bottom:10vmin}
@@ -86,11 +87,9 @@ body.slime #sstats{display:flex}
 #sstats .bar{width:26vmin;height:2.6vmin;border-radius:1.3vmin;background:rgba(43,51,82,.8);border:.4vmin solid #fff;overflow:hidden}
 #sstats .bar i{display:block;height:100%;background:linear-gradient(90deg,#7dff8a,#ffc21a);width:0;transition:width .4s}
 #sstats .carry{font-size:3.8vmin}
-body.slime #mapBtn{top:calc(34vmin + 6vmin)}
-#pingBtn{left:calc(21vmin + env(safe-area-inset-left));top:34vmin;right:auto;width:14vmin;height:14vmin;background:rgba(70,82,118,.85);box-shadow:0 .8vmin 0 #2b3352}
+#pingBtn{left:calc(50% + 1.5vmin);bottom:calc(4vmin + env(safe-area-inset-bottom));right:auto;width:14vmin;height:14vmin;background:rgba(70,82,118,.85);box-shadow:0 .8vmin 0 #2b3352}
 #pingBtn svg{width:9vmin;height:9vmin}
 #pingBtn.on{transform:translateY(.6vmin);box-shadow:0 .3vmin 0 #2b3352}
-body.slime #pingBtn{top:calc(34vmin + 6vmin)}
 #death{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(20,26,48,.82)}
 #death.on{display:flex}
 #deathCard{background:#465276;border-radius:5vmin;padding:4vmin 6vmin;display:flex;flex-direction:column;align-items:center;gap:2.2vmin;box-shadow:0 1.2vmin 0 #2b3352;
@@ -147,10 +146,10 @@ body.slime.act #act{display:flex}
 .sw{width:9.5vmin;height:9.5vmin;border-radius:50%;border:.7vmin solid rgba(0,0,0,.25);box-sizing:border-box;transition:transform .12s}
 .sw.sel{border:1.1vmin solid #fff;transform:scale(1.15);box-shadow:0 0 0 .5vmin rgba(0,0,0,.35)}
 #go{width:24vmin;height:13vmin;border-radius:7vmin;background:#ffc21a;box-shadow:0 1vmin 0 #c98a00;display:flex;align-items:center;justify-content:center}
-#go.off{opacity:.45}
+#go.off{opacity:.4}
 #go svg{width:40%;height:60%}
 /* map */
-#mapBtn{left:calc(4vmin + env(safe-area-inset-left));top:34vmin;right:auto;width:14vmin;height:14vmin;background:rgba(70,82,118,.85);box-shadow:0 .8vmin 0 #2b3352}
+#mapBtn{left:calc(50% - 15.5vmin);bottom:calc(4vmin + env(safe-area-inset-bottom));right:auto;width:14vmin;height:14vmin;background:rgba(70,82,118,.85);box-shadow:0 .8vmin 0 #2b3352}
 #mapBtn.on{transform:translateY(.6vmin);box-shadow:0 .2vmin 0 #2b3352}
 #mapBtn svg{width:66%;height:66%}
 #mapPanel{position:fixed;inset:0;z-index:20;background:#346e96;display:none;overflow:hidden;touch-action:none}

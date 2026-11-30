@@ -1,7 +1,7 @@
 using System.Reflection;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(DroneCamLoader.Loader), "lil-buddy", "0.1.0", "hesto2")]
+[assembly: MelonInfo(typeof(DroneCamLoader.Loader), "lil-buddy", "0.1.1", "hesto2")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
 
 namespace DroneCamLoader;
