@@ -122,7 +122,10 @@ public class DroneCamMod
     readonly ConcurrentQueue<string> remoteMsgs = new();
     readonly ConcurrentQueue<string> pingIn = new(), remoteOut = new();   // pings from the Ally (host side) / to the host (Ally side)
     int pingSeq; double lastPingAt;
-    readonly ConcurrentQueue<(Pilot p, string ray)> kidPings = new();   // "dping" from phones: ping where the drone/slime looks
+    readonly ConcurrentQueue<(Pilot p, string ray)> kidPings = new();
+    readonly ConcurrentQueue<(Pilot p, string xz)> kidMapPings = new();   // "dmapping x z": a kid tapped a spot on their map
+    readonly HashSet<string> seenWaypoints = new();
+    string myWaypointId; Vector3 myWaypointAt; double myWaypointSentAt, nextWaypointCheck;   // "dping" from phones: ping where the drone/slime looks
     double nextRemoteCamFind;
     class RemoteDrone
     {
@@ -1331,6 +1334,9 @@ public class DroneCamMod
             case "dping":
                 if (parts.Length > 1) kidPings.Enqueue((p, parts[1]));
                 break;
+            case "dmapping":
+                if (parts.Length > 1) kidMapPings.Enqueue((p, parts[1]));
+                break;
             case "tank":
                 if (parts.Length > 1 && int.TryParse(parts[1].Trim(), out var ti)) p.vac.Select(ti);
                 break;
@@ -1669,6 +1675,8 @@ public class DroneCamMod
     {
         while (pingIn.TryDequeue(out var m)) ApplyPing(m);   // host: from the Ally
         while (kidPings.TryDequeue(out var kp)) KidPing(kp.p, kp.ray, now);
+        while (kidMapPings.TryDequeue(out var mp)) KidMapPing(mp.p, mp.xz, now);
+        TickWaypoint(now);
         var cam = PingCam;
         bool inWorld = cam && cam.gameObject.scene.isLoaded && !SceneLoading;
         try
@@ -1676,11 +1684,66 @@ public class DroneCamMod
             var ms = UnityEngine.InputSystem.Mouse.current;
             if (inWorld && ms != null && ms.middleButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked && !MapMarkers.IsOpen && now - lastPingAt > 250)
             { lastPingAt = now; MakePing(cam); }
+            // on the in-game map: middle click pings the spot under the cursor
+            if (ms != null && ms.middleButton.wasPressedThisFrame && MapMarkers.IsOpen && now - lastPingAt > 250)
+            {
+                var w = MapMarkers.ScreenToWorld(ms.position.ReadValue());
+                if (w != null) { lastPingAt = now; MakePing(cam, w); }
+            }
         }
         catch (Exception e) { if (!hadPingErr) { hadPingErr = true; LoggerInstance.Warning("ping input: " + e.Message); } }
         Pings.Tick(cam, inWorld && !MapMarkers.IsOpen);
     }
     bool hadPingErr;
+
+    /// The game's map waypoint (one per game): share it with everyone (Ally, host, phones), labelled with our name.
+    void TickWaypoint(double now)
+    {
+        if (now < nextWaypointCheck) return; nextWaypointCheck = now + 500;
+        try
+        {
+            var md = Resources.FindObjectsOfTypeAll<Il2CppMonomiPark.SlimeRancher.Map.MapDirector>().FirstOrDefault();
+            var nav = md ? md.NavigationMarkerData : null;
+            bool active = nav != null && nav.IsMapMarkerActive;
+            var (name, hex) = Pings.Me(cfg.role == "remote" ? "Ally" : "Host", cfg.role == "remote" ? "5af2ff" : "ffc21a");
+            string pre = cfg.role == "remote" ? "a" : "h";
+            if (active)
+            {
+                var at = nav.MapPosition;
+                if (Physics.Raycast(new Vector3(at.x, at.y + 300f, at.z), Vector3.down, out var hit, 800f, ~0, QueryTriggerInteraction.Ignore)) at = hit.point;
+                bool moved = myWaypointId == null || (at - myWaypointAt).sqrMagnitude > 1f;
+                if (moved) { myWaypointId = pre + "w" + (++pingSeq) + "_" + ((int)(NowMs % 100000)); myWaypointAt = at; myWaypointSentAt = 0; LoggerInstance.Msg($"waypoint set at {at}"); }
+                if (now - myWaypointSentAt > 5000) { myWaypointSentAt = now; SendWaypoint(string.Format(CultureInfo.InvariantCulture, "ping {0} {1:F2} {2:F2} {3:F2} {4} {5} wp", myWaypointId, at.x, at.y, at.z, hex, Uri.EscapeDataString(name))); }
+            }
+            else if (myWaypointId != null)
+            {
+                SendWaypoint(string.Format(CultureInfo.InvariantCulture, "ping {0}c 0 0 0 {1} {2} wpclear", myWaypointId, hex, Uri.EscapeDataString(name)));
+                LoggerInstance.Msg("waypoint cleared"); myWaypointId = null;
+            }
+        }
+        catch (Exception e) { if (!hadWaypointErr) { hadWaypointErr = true; LoggerInstance.Warning("waypoint: " + e.Message); } }
+    }
+    bool hadWaypointErr;
+    void SendWaypoint(string msg) { ApplyPing(msg); if (cfg.role == "remote") remoteOut.Enqueue(msg); }
+
+    /// A kid tapped a spot on their phone's map: ping there (on the ground if that part of the world is loaded).
+    void KidMapPing(Pilot p, string xz, double now)
+    {
+        try
+        {
+            if (now - p.lastPingAt < 300) return;
+            var v = xz.Split(' ').Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray(); if (v.Length < 2) return;
+            float y = p.HasDrone ? p.drone.pos.y : 20f;
+            if (Physics.Raycast(new Vector3(v[0], 1200f, v[1]), Vector3.down, out var hit, 2400f, ~0, QueryTriggerInteraction.Ignore)) y = hit.point.y;
+            p.lastPingAt = now;
+            var name = (p.DisplayName ?? "Drone").Replace(" ", "\u00a0");
+            var hex = Drone.Hex(Pilot.ParseLook(p.look).b);
+            var id = "d" + (p.idx + 1) + "_" + (++pingSeq) + "_" + ((int)(NowMs % 100000));
+            LoggerInstance.Msg($"map ping by {p.DisplayName} (phone) at {v[0]:F0},{y:F0},{v[1]:F0}");
+            ApplyPing(string.Format(CultureInfo.InvariantCulture, "ping {0} {1:F2} {2:F2} {3:F2} {4} {5}", id, v[0], y, v[1], hex, Uri.EscapeDataString(name)));
+        }
+        catch (Exception e) { LoggerInstance.Warning("kid map ping: " + e.Message); }
+    }
 
     /// A kid pinged from their phone: the ray through the spot they pointed at (from their drone camera).
     void KidPing(Pilot p, string ray, double now)
@@ -1726,12 +1789,19 @@ public class DroneCamMod
         float F(int i) => float.Parse(a[i], CultureInfo.InvariantCulture);
         Vector3 pos; try { pos = new Vector3(F(2), F(3), F(4)); } catch { return; }
         var name = Uri.UnescapeDataString(a[6]);
-        if (!Pings.Add(a[1], name, a[5], pos)) return;
-        if (!a[1].StartsWith(cfg.role == "remote" ? "a" : "h")) LoggerInstance.Msg($"ping from {name} at {pos}");
+        // waypoints: "... wp" (set; re-sent every few seconds so late joiners get it) / "... wpclear"
+        string kind = a.Length > 7 ? a[7] : "";
+        bool mine = a[1].StartsWith((cfg.role == "remote" ? "a" : "h") + "w");   // our own waypoint: the game already shows it here
+        bool quiet = false;
+        if (kind == "wpclear") { if (!seenWaypoints.Add(a[1])) return; Pings.RemoveWaypoint(name); }
+        else if (kind == "wp") { quiet = !seenWaypoints.Add(a[1]); if (!mine) Pings.Add(a[1], name, a[5], pos, true, true); }   // (re-sends still get passed on: phones/Ally that joined late)
+        else if (!Pings.Add(a[1], name, a[5], pos)) return;
+        if (!quiet && !a[1].StartsWith(cfg.role == "remote" ? "a" : "h")) LoggerInstance.Msg($"{(kind == "" ? "ping" : kind)} from {name} at {pos}");
         if (cfg.role == "remote") return;
         List<WsClient> subs; lock (clientLock) subs = poseSubs.ToList();
         foreach (var s in subs) s.EnqueueText(msg);
-        var j = string.Format(CultureInfo.InvariantCulture, "ping {{\"id\":\"{0}\",\"x\":{1:F2},\"y\":{2:F2},\"z\":{3:F2},\"c\":\"{4}\",\"n\":\"{5}\"}}", JsonEsc(a[1]), pos.x, pos.y, pos.z, JsonEsc(a[5]), JsonEsc(name.Replace("\u00a0", " ")));
+        var j = string.Format(CultureInfo.InvariantCulture, "ping {{\"id\":\"{0}\",\"x\":{1:F2},\"y\":{2:F2},\"z\":{3:F2},\"c\":\"{4}\",\"n\":\"{5}\"{6}}}", JsonEsc(a[1]), pos.x, pos.y, pos.z, JsonEsc(a[5]), JsonEsc(name.Replace("\u00a0", " ")),
+            kind == "wp" ? ",\"w\":1" : kind == "wpclear" ? ",\"wclear\":1" : "");
         lock (clientLock) foreach (var p in pilots) if (p.client != null && p.client.Alive) p.client.EnqueueText(j);
     }
 

@@ -8,17 +8,19 @@ namespace DroneCam;
 /// Pings: middle mouse puts an arrow on the spot you're looking at. Everyone sees it for 8 s (then it fades): on screen
 /// over the spot, or pinned to the screen edge on the side you'd turn to when it's out of view; on the compass and the
 /// in-game map; and on the kids' phones. One ping per player (a new one replaces your old one). A small "bip-bip" plays.
+/// Waypoints (the game's map waypoint, shared with everyone) use the same display but stay until their owner clears them.
 public static class Pings
 {
     public const float Life = 8f, FadeTime = 1f;
 
     public class Ping
     {
-        public string id, owner, name; public Color color; public Vector3 pos; public float born;
+        public string id, owner, name; public Color color; public Vector3 pos; public float born; public bool waypoint;
+        public string Key => (waypoint ? "wp_" : "") + owner;
         public GameObject anchor; public DroneCompass compass = new();
         public RectTransform ui, arrow; public Image arrowImg; public TextMeshProUGUI label; public string labelText;
         public float Age => Time.unscaledTime - born;
-        public float Alpha => Age < Life ? 1f : Mathf.Clamp01(1f - (Age - Life) / FadeTime);
+        public float Alpha => waypoint || Age < Life ? 1f : Mathf.Clamp01(1f - (Age - Life) / FadeTime);
     }
 
     public static readonly List<Ping> All = new();
@@ -64,12 +66,12 @@ public static class Pings
     }
 
     /// Add (or replace this owner's) ping. Returns false if it's one we already have.
-    public static bool Add(string id, string owner, string hex, Vector3 pos, bool sound = true)
+    public static bool Add(string id, string owner, string hex, Vector3 pos, bool sound = true, bool waypoint = false)
     {
         foreach (var p in All) if (p.id == id) return false;
-        for (int i = All.Count - 1; i >= 0; i--) if (All[i].owner == owner) { Remove(All[i]); }
+        for (int i = All.Count - 1; i >= 0; i--) if (All[i].owner == owner && All[i].waypoint == waypoint) { Remove(All[i]); }
         var col = ColorUtility.TryParseHtmlString("#" + hex, out var cc) ? cc : new Color(1f, 0.76f, 0.1f);
-        var np = new Ping { id = id, owner = owner, name = owner.Replace(" ", " "), color = col, pos = pos, born = Time.unscaledTime };
+        var np = new Ping { id = id, owner = owner, name = owner.Replace(" ", " "), color = col, pos = pos, born = Time.unscaledTime, waypoint = waypoint };
         All.Add(np);
         if (sound) Beep();
         return true;
@@ -84,10 +86,12 @@ public static class Pings
     }
 
     public static void Clear() { foreach (var p in All.ToList()) Remove(p); }
+    /// That player cleared (or reached) their waypoint.
+    public static void RemoveWaypoint(string owner) { foreach (var p in All.Where(p => p.waypoint && p.owner == owner).ToList()) Remove(p); }
 
     public static IEnumerable<MapMarkers.Entry> MapEntries() => All.Select(p => new MapMarkers.Entry
     {
-        key = "ping_" + p.owner, name = p.name, color = p.color, pos = p.pos, yaw = 0, icon = ArrowSprite(), noArrow = true,
+        key = "ping_" + p.Key, name = p.waypoint ? p.name + "'s waypoint" : p.name, color = p.color, pos = p.pos, yaw = 0, icon = p.waypoint ? WaypointSprite() : ArrowSprite(), noArrow = true,
     });
 
     // ---------- per frame ----------
@@ -99,7 +103,7 @@ public static class Pings
 
     static void TickImpl(Camera cam, bool show)
     {
-        for (int i = All.Count - 1; i >= 0; i--) if (All[i].Age > Life + FadeTime) Remove(All[i]);
+        for (int i = All.Count - 1; i >= 0; i--) if (!All[i].waypoint && All[i].Age > Life + FadeTime) Remove(All[i]);
         if (All.Count == 0) { if (canvasGo && canvasGo.activeSelf) canvasGo.SetActive(false); return; }
         EnsureCanvas();
         canvasGo.SetActive(show && cam);
@@ -109,8 +113,8 @@ public static class Pings
         foreach (var p in All)
         {
             // compass marker (an anchor object in the world for the game's compass to track)
-            if (!p.anchor) { p.anchor = new GameObject("lilbuddyPing_" + p.owner); UnityEngine.Object.DontDestroyOnLoad(p.anchor); p.anchor.transform.position = p.pos; }
-            p.compass.Set(p.anchor, p.name, p.color, ArrowSprite());
+            if (!p.anchor) { p.anchor = new GameObject("lilbuddyPing_" + p.Key); UnityEngine.Object.DontDestroyOnLoad(p.anchor); p.anchor.transform.position = p.pos; }
+            p.compass.Set(p.anchor, p.name, p.color, p.waypoint ? WaypointSprite() : ArrowSprite());
             if (cam) p.compass.Tick(p.pos, cam.transform.position);
             if (!show || !cam) continue;
 
@@ -128,7 +132,7 @@ public static class Pings
             if (on)
             {
                 // over the spot, arrow pointing down at it, bobbing gently
-                float bob = Mathf.Sin(age * 5f) * 6f * k;
+                float bob = p.waypoint ? 0f : Mathf.Sin(age * 5f) * 6f * k;
                 at = new Vector2(sp.x, sp.y + (34 * k + bob) * pop);
                 rot = 0; labelOff = new Vector2(0, 58 * k);
             }
@@ -147,15 +151,15 @@ public static class Pings
                 rot = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 90f;   // the sprite points down (-y)
                 labelOff = -d.normalized * 62 * k;
                 // pulse so it catches the eye from the edge
-                pop *= 1f + 0.12f * Mathf.Max(0, Mathf.Sin(age * 6f));
+                if (!p.waypoint || age < Life) pop *= 1f + 0.12f * Mathf.Max(0, Mathf.Sin(age * 6f));
             }
             p.ui.anchoredPosition = at;
-            p.arrow.localEulerAngles = new Vector3(0, 0, rot);
+            p.arrow.localEulerAngles = new Vector3(0, 0, p.waypoint && on ? 0 : rot);
             p.arrow.sizeDelta = new Vector2(56, 56) * k * pop;
             p.arrowImg.color = new Color(p.color.r, p.color.g, p.color.b, a);
             p.label.rectTransform.anchoredPosition = labelOff;
             p.label.fontSize = 26 * k;
-            var txt = $"<color=#{Drone.Hex(p.color)}>{p.name}</color>\n<size=80%>{dist} m</size>";
+            var txt = p.waypoint ? $"<color=#{Drone.Hex(p.color)}>{p.name}</color>\n<size=80%>waypoint · {dist} m</size>" : $"<color=#{Drone.Hex(p.color)}>{p.name}</color>\n<size=80%>{dist} m</size>";
             if (txt != p.labelText) { p.label.text = txt; p.labelText = txt; }
             p.label.alpha = a;
         }
@@ -173,13 +177,13 @@ public static class Pings
 
     static void Build(Ping p)
     {
-        var go = new GameObject("ping_" + p.owner);
+        var go = new GameObject("ping_" + p.Key);
         go.transform.SetParent(canvasGo.transform, false);
         p.ui = go.AddComponent<RectTransform>();
         p.ui.anchorMin = p.ui.anchorMax = Vector2.zero; p.ui.pivot = new Vector2(0.5f, 0.5f); p.ui.sizeDelta = new Vector2(10, 10);
         var ag = new GameObject("arrow"); ag.transform.SetParent(go.transform, false);
         p.arrow = ag.AddComponent<RectTransform>(); p.arrow.pivot = new Vector2(0.5f, 0.5f);
-        p.arrowImg = ag.AddComponent<Image>(); p.arrowImg.sprite = ArrowSprite(); p.arrowImg.raycastTarget = false;
+        p.arrowImg = ag.AddComponent<Image>(); p.arrowImg.sprite = p.waypoint ? WaypointSprite() : ArrowSprite(); p.arrowImg.raycastTarget = false;
         var lg = new GameObject("label"); lg.transform.SetParent(go.transform, false);
         p.label = lg.AddComponent<TextMeshProUGUI>();
         if (!font) foreach (var f in Resources.FindObjectsOfTypeAll<TMP_FontAsset>()) if (f) { font = f; var fn = f.name.ToLowerInvariant(); if (fn.Contains("hemispheres") || fn.Contains("fredoka") || fn.Contains("rounded")) break; }
@@ -221,6 +225,40 @@ public static class Pings
         arrowSprite.name = "lilbuddyPingArrow";
         arrowSprite.hideFlags = HideFlags.HideAndDontSave;
         return arrowSprite;
+    }
+
+    /// A map pin (round head, pointed foot; white with a dark rim, a dark dot in the head); tinted per player.
+    static Sprite pinSprite;
+    public static Sprite WaypointSprite()
+    {
+        if (pinSprite) return pinSprite;
+        const int N = 64;
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "lilbuddyWaypoint", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        tex.hideFlags = HideFlags.HideAndDontSave;
+        Vector2 c = new(32, 40), tip = new(32, 3); const float R = 19f;
+        var dark = new Color(0.12f, 0.14f, 0.24f, 1f);
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                var pt = new Vector2(x + 0.5f, y + 0.5f);
+                // inside = in the head circle, or in the cone from the tip up to the head
+                float dc = R - Vector2.Distance(pt, c);
+                float t = Mathf.InverseLerp(tip.y, c.y, pt.y), halfW = Mathf.Lerp(0, R * 0.92f, t);
+                float dcone = pt.y >= tip.y && pt.y <= c.y ? Mathf.Min(halfW - Mathf.Abs(pt.x - c.x), (pt.y - tip.y) * 2f) : -99f;
+                float d = Mathf.Max(dc, dcone);
+                float hole = Vector2.Distance(pt, c) - 6.5f;   // the dot in the head
+                Color col;
+                if (d >= 4.5f) col = hole < 0 ? dark : (hole < 1 ? Color.Lerp(dark, Color.white, hole) : Color.white);
+                else if (d >= 3.5f) col = Color.Lerp(dark, Color.white, d - 3.5f);
+                else if (d >= 0.5f) col = dark;
+                else if (d >= -0.5f) col = new Color(dark.r, dark.g, dark.b, d + 0.5f);
+                else col = new Color(0, 0, 0, 0);
+                tex.SetPixel(x, y, col);
+            }
+        tex.Apply();
+        pinSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+        pinSprite.name = "lilbuddyWaypoint"; pinSprite.hideFlags = HideFlags.HideAndDontSave;
+        return pinSprite;
     }
 
     // ---------- sound ----------

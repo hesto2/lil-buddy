@@ -109,6 +109,33 @@ public static class MapMarkers
         return (go, arrow, d.name, d.color, d.icon);
     }
 
+    /// The world spot under a screen point on the open in-game map (null if the map isn't open). Height: the ground there
+    /// if that part of the world is loaded, else the player's height.
+    public static Vector3? ScreenToWorld(Vector2 screen)
+    {
+        try
+        {
+            if (!IsOpen || !ui._map || !ui._playerMarker) return null;
+            var cont = ui._playerMarker.transform.parent as RectTransform; if (!cont) return null;
+            var canvas = cont.GetComponentInParent<Canvas>();
+            Camera cam = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(cont, screen, cam, out var local)) return null;
+            // markers are placed by anchoredPosition = GetMapPosition(world); local point = anchoredPosition + a fixed offset
+            var pm = ui._playerMarker.GetComponent<RectTransform>();
+            Vector2 pmLocal = cont.InverseTransformPoint(pm.position);
+            Vector2 mapPos = local - (pmLocal - pm.anchoredPosition);
+            // world x/z -> map is affine: solve it from three sample points and invert
+            Vector2 M(Vector3 w) { var v = ui._map.GetMapPosition(w); return new Vector2(v.x, v.y); }
+            Vector2 m0 = M(Vector3.zero), mx = M(new Vector3(100, 0, 0)) - m0, mz = M(new Vector3(0, 0, 100)) - m0;
+            float det = mx.x * mz.y - mx.y * mz.x; if (Mathf.Abs(det) < 1e-6f) return null;
+            var d = mapPos - m0; float a = (d.x * mz.y - d.y * mz.x) / det, b = (mx.x * d.y - mx.y * d.x) / det;
+            float wx = a * 100f, wz = b * 100f, y = Camera.main ? Camera.main.transform.position.y : 20f;
+            if (Physics.Raycast(new Vector3(wx, 1200f, wz), Vector3.down, out var hit, 2400f, ~0, QueryTriggerInteraction.Ignore)) y = hit.point.y;
+            return new Vector3(wx, y, wz);
+        }
+        catch (Exception e) { MelonLogger.Warning("map ping: " + e.Message); return null; }
+    }
+
     /// Debug: the drone marker's pieces and their sprites.
     public static string Dump()
     {

@@ -486,8 +486,7 @@ function drawState(){
   for(const t of mapState.tele||[]) if(t.disc){ const el=icon('tele',t.x,t.z,t.icon||'iconMapLabyrinth');
     el.addEventListener('click',ev=>{ ev.stopPropagation(); if(performance.now()-mapOpenedAt<300) return; portalEl=el;
       if(ws&&ws.readyState===1) ws.send('portal '+t.x+' '+t.z); }); }
-  if(mapState.pin){ const [mx,my]=toMap(mapState.pin.x,mapState.pin.z), d=document.createElement('div'); d.className='mk st pin';
-    d.style.left=mx+'px'; d.style.top=my+'px'; d.style.transform=`translate(-50%,-50%) scale(${inv})`; d.innerHTML='<div class="dot"></div>'; L.appendChild(d); }
+  // (the host's map waypoint now arrives as a labelled waypoint with everyone else's)
 }
 function drawFog(){
   const L=$('mapLayer'), want=new Set(mapState.fog||[]);
@@ -548,14 +547,22 @@ function drawMarkers(){
   const pnow=performance.now();
   for(const pg of livePings(pnow)){ const [mx,my]=toMap(pg.x,pg.z), d=document.createElement('div');
     d.className='mk ping'; d.style.left=mx+'px'; d.style.top=my+'px'; d.style.transform=`translate(-50%,-100%) scale(${inv})`; d.style.transformOrigin='50% 100%'; d.style.opacity=pingAlpha(pg,pnow);
-    d.innerHTML=pingSvg(pg.c)+`<div class="nm" style="color:#${pg.c}">${(pg.n||'').replace(/[<>&]/g,'')}</div>`; d.style.flexDirection='column-reverse'; L.appendChild(d); }
+    d.innerHTML=pingSvg(pg.c,pg.w)+`<div class="nm" style="color:#${pg.c}">${(pg.n||'').replace(/[<>&]/g,'')}${pg.w?'’s waypoint':''}</div>`; d.style.flexDirection='column-reverse'; L.appendChild(d); }
 }
 { // drag to look around, pinch to zoom
   const pts=new Map(); let last=null;
   const P=$('mapPanel');
-  P.addEventListener('pointerdown',e=>{ if(e.target.closest('#mapClose')){ closeMap(); return; } pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); last=null; });
+  let tap=null;
+  P.addEventListener('pointerdown',e=>{ if(e.target.closest('#mapClose')){ closeMap(); return; } pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); last=null;
+    tap=pts.size===1&&!e.target.closest('.mk,.btn')?{x:e.clientX,y:e.clientY,t:performance.now()}:null; });
+  // a quick tap on an empty bit of map pings that spot for everyone
+  P.addEventListener('pointerup',e=>{ const t=tap; tap=null; if(!t||!MAPB||performance.now()-t.t>350||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||performance.now()-mapOpenedAt<300) return;
+    const lx=(e.clientX-view.x)/view.s, ly=(e.clientY-view.y)/view.s;
+    const wx=MAPB.x0+lx/MAPB.w*(MAPB.x1-MAPB.x0), wz=MAPB.z1-ly/MAPB.h*(MAPB.z1-MAPB.z0);
+    if(ws&&ws.readyState===1) ws.send('dmapping '+wx.toFixed(1)+' '+wz.toFixed(1)); if(navigator.vibrate) navigator.vibrate(15); });
   P.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     const a=[...pts.values()]; const c={x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0,n:a.length};
+    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12) tap=null;
     if(last&&last.n===c.n){ let k=1; if(c.n>1&&last.d>0) k=Math.max(0.15/view.s,Math.min(4/view.s,c.d/last.d));
       view.x=c.x-(last.x-view.x)*k; view.y=c.y-(last.y-view.y)*k; view.s*=k; applyView(); }
     last=c; });
@@ -793,19 +800,22 @@ function frame(){
 }
 // ---------- pings: someone middle-clicked a spot in the game ----------
 const PING_LIFE=8000, PING_FADE=1000, PINGS=new Map(); let actx=null;
-function pingSvg(c){ return `<svg viewBox="0 0 64 64"><path d="M32 60 L5 9 L59 9 Z" fill="#${c}" stroke="#1f243c" stroke-width="5" stroke-linejoin="round"/></svg>`; }
-function pingAlpha(p,now){ const age=now-p.at; return age<PING_LIFE?1:Math.max(0,1-(age-PING_LIFE)/PING_FADE); }
+function pingSvg(c,w){ return w?`<svg viewBox="0 0 64 64"><path d="M32 61 C26 48 13 38 13 25 a19 19 0 0 1 38 0 C51 38 38 48 32 61Z" fill="#${c}" stroke="#1f243c" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="25" r="7" fill="#1f243c"/></svg>`
+  :`<svg viewBox="0 0 64 64"><path d="M32 60 L5 9 L59 9 Z" fill="#${c}" stroke="#1f243c" stroke-width="5" stroke-linejoin="round"/></svg>`; }
+function pingAlpha(p,now){ if(p.w) return 1; const age=now-p.at; return age<PING_LIFE?1:Math.max(0,1-(age-PING_LIFE)/PING_FADE); }
 function beep(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
   const t0=actx.currentTime+0.01; [1046.5,1568].forEach((fq,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type='sine'; o.frequency.value=fq;
     const t=t0+i*0.115; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.25,t+0.006); g.gain.exponentialRampToValueAtTime(0.0008,t+0.2);
     o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.22); }); }catch(_){} }
 // browsers only let a page make sound after a touch: wake the audio on the first one
 addEventListener('pointerdown',()=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(_){} },{capture:true});
+// pings fade after 8 s; waypoints ("w": someone's map waypoint) stay until they clear it ("wclear")
 function onPing(j){ let o; try{ o=JSON.parse(j); }catch(_){ return; }
+  if(o.wclear){ PINGS.delete('wp:'+o.n); if($('mapPanel').classList.contains('open')) drawMarkers(); return; }
   for(const p of PINGS.values()) if(p.id===o.id) return;
-  o.at=performance.now(); PINGS.set(o.n,o); beep(); if(navigator.vibrate) navigator.vibrate(30);
+  o.at=performance.now(); o.key=(o.w?'wp:':'')+o.n; PINGS.set(o.key,o); beep(); if(navigator.vibrate) navigator.vibrate(30);
   if($('mapPanel').classList.contains('open')) drawMarkers(); }
-function livePings(now){ for(const [k,p] of PINGS) if(now-p.at>PING_LIFE+PING_FADE) PINGS.delete(k); return [...PINGS.values()]; }
+function livePings(now){ for(const [k,p] of PINGS) if(!p.w&&now-p.at>PING_LIFE+PING_FADE) PINGS.delete(k); return [...PINGS.values()]; }
 
 // ---------- compass strip + name tags (from the map feed: everyone's x/y/z) ----------
 let lastHud=0; const hudEls=new Map(), tagEls=new Map();
@@ -871,18 +881,18 @@ function drawHud(){
   for(const pg of livePings(now)){
     const al=pingAlpha(pg,now), age=now-pg.at;
     const dxw=pg.x-f.x, dzw=pg.z-f.z, brg=Math.atan2(dxw,dzw)*180/Math.PI, dist=Math.hypot(dxw,dzw,(pg.y||0)-f.y);
-    const ce=hudEl(hudEls,C,'P'+pg.n,()=>{ const el=document.createElement('div'); el.className='cm pg'; el.innerHTML=pingSvg(pg.c); return el; });
+    const ce=hudEl(hudEls,C,'P'+pg.key,()=>{ const el=document.createElement('div'); el.className='cm pg'; el.innerHTML=pingSvg(pg.c,pg.w); return el; });
     place(ce,brg); ce.style.opacity=al;
     const wy=(pg.y+0.2)-f.y;
     const v1x=dxw*Math.cos(yw)-dzw*Math.sin(yw), v1z=dxw*Math.sin(yw)+dzw*Math.cos(yw);
     const cy=wy*Math.cos(p)+v1z*Math.sin(p), cz=-wy*Math.sin(p)+v1z*Math.cos(p);
-    const pe=hudEl(tagEls,T,'G'+pg.n,()=>{ const el=document.createElement('div'); el.className='pingv'; el.innerHTML=pingSvg(pg.c)+'<div class="pl"></div>'; return el; });
-    const txt=`<span style="color:#${pg.c}">${(pg.n||'').replace(/[<>&]/g,'')}</span><div class="m">${Math.round(dist)} m</div>`;
+    const pe=hudEl(tagEls,T,'G'+pg.key,()=>{ const el=document.createElement('div'); el.className='pingv'; el.innerHTML=pingSvg(pg.c,pg.w)+'<div class="pl"></div>'; return el; });
+    const txt=`<span style="color:#${pg.c}">${(pg.n||'').replace(/[<>&]/g,'')}</span><div class="m">${pg.w?'waypoint · ':''}${Math.round(dist)} m</div>`;
     const pl=pe.lastChild; if(pe._t!==txt){ pl.innerHTML=txt; pe._t=txt; }
-    let pop=age<250?1.8-0.8*age/250:1, x, y, rot=0, on=false;
+    let pop=age<250?1.8-0.8*age/250:1, x, y, rot=0, on=false; const still=pg.w&&age>PING_LIFE;
     if(cz>0.3){ const ix=v1x/cz/(2*th), iy=-cy/cz/(2*tv); x=(ix*L.dw*L.s+L.W/2+L.dx)/d; y=(iy*L.dh*L.s+L.H/2+L.dy)/d;
       on=x>mg&&x<cw-mg&&y>mg&&y<chh-mg; }
-    if(on){ pe.style.flexDirection='column-reverse'; pe.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) translateY(${(Math.sin(age/200)*0.8).toFixed(2)}vmin) scale(${pop.toFixed(3)})`; pe.firstChild.style.transform=''; }
+    if(on){ pe.style.flexDirection='column-reverse'; pe.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) translateY(${still?0:(Math.sin(age/200)*0.8).toFixed(2)}vmin) scale(${pop.toFixed(3)})`; pe.firstChild.style.transform=''; }
     else {
       let ddx, ddy; if(cz>0.3){ ddx=x-cw/2; ddy=y-chh/2; } else { ddx=v1x>=0?1:-1; ddy=Math.max(-0.6,Math.min(0.6,-cy/(Math.abs(cz)+1))); }
       if(Math.abs(ddx)+Math.abs(ddy)<1e-6) ddx=1;
@@ -891,7 +901,7 @@ function drawHud(){
       // and inside the side controls (tanks + map button on the left, up/down buttons on the right)
       const vm=Math.min(cw,chh)/100, lm=26*vm, rm=31*vm, cx0=(lm+cw-rm)/2;
       const k=Math.min((ddx<0?cx0-lm:cw-rm-cx0)/Math.max(1e-4,Math.abs(ddx)),(ddy<0?cy0-top:bot-cy0)/Math.max(1e-4,Math.abs(ddy)));
-      x=cx0+ddx*k; y=cy0+ddy*k; rot=Math.atan2(ddy,ddx)*180/Math.PI-90; pop*=1+0.12*Math.max(0,Math.sin(age/160));
+      x=cx0+ddx*k; y=cy0+ddy*k; rot=Math.atan2(ddy,ddx)*180/Math.PI-90; if(!still) pop*=1+0.12*Math.max(0,Math.sin(age/160));
       const low=y>chh/2; pe.style.flexDirection=low?'column-reverse':'column'; pe.firstChild.style.transform=`rotate(${rot.toFixed(1)}deg)`;
       pe.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${low?'calc(-100% + 4.5vmin)':'-4.5vmin'}) scale(${pop.toFixed(3)})`;
     }
